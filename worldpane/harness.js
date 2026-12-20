@@ -29,6 +29,8 @@ export const MOODS = {
     post: { exposure: 1.0, tint: [1.02, 0.97, 1.0], saturation: 0.95, haze: '#c98fa0', hazeStart: 24, hazeEnd: 80, hazeAmount: 0.4, vignette: 0.12, vignetteColor: '#1a1430', shadowTint: '#1e2050' } },
   night: { key: '#c8d6ff', ki: 1.6, fill: '#7890d0', fi: 0.7, sky: '#3a56b0', skyG: '#22243a', si: 0.85, leak: '#26368a', wrap: 0.4, glow: 1.4, lamp: 4.5,
     post: { exposure: 0.95, tint: [0.98, 0.98, 1.03], saturation: 1.12, haze: '#0e1a44', hazeStart: 14, hazeEnd: 55, hazeAmount: 0.9, vignette: 0.12, vignetteColor: '#0a0c24', shadowTint: '#141c48', shadowLift: 0.04 } },
+  lightbox: { key: '#ffcf86', ki: 2.45, dir: [-0.42, 0.56, -0.71], fill: '#ffae5e', fi: 0.88, sky: '#523426', skyG: '#1b110c', si: 0.58, leak: '#82421d', wrap: 0.48, trans: 0.82, transTint: '#ffba5c', glow: 1.55, lamp: 7.5,
+    post: { exposure: 1.06, tint: [1.06, 0.97, 0.9], saturation: 1.08, haze: '#22140d', hazeStart: 18, hazeEnd: 70, hazeAmount: 0.58, vignette: 0.24, vignetteColor: '#120a07', shadowTint: '#2b160c', shadowLift: 0.03 } },
 };
 
 /**
@@ -507,7 +509,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
     // night); restart() puts the starting light back. The lamps of H.lamp() are made by the first blend that has a
     // mood with lamps at either end, so the one recompile lands there (H.lampLights, to dim one by one).
     const DAY = { key: L.key, ki: L.keyIntensity, dir: L.keyDir, fill: L.fill, fi: L.fillIntensity, sky: L.sky, skyG: L.ground, si: L.skyIntensity, leak: L.leak,
-      wrap: PAPER_LIGHT.wrap.value, glow: 0.35, lamp: 0, post: {} };
+      wrap: PAPER_LIGHT.wrap.value, trans: PAPER_LIGHT.trans.value, transTint: '#' + PAPER_LIGHT.transTint.value.getHexString(), glow: 0.35, lamp: 0, post: {} };
     const post0 = { ...post.o, tint: [...post.o.tint] }, postTouched = new Set(), lampLights = [];
     const _ma = new THREE.Color(), _mb = new THREE.Color(), _mc = new THREE.Color(), _da = new THREE.Vector3(), _db = new THREE.Vector3();
     const mixCol = (out, a, b, k) => { _ma.set(a); _mb.set(b); return out.copy(_ma).lerp(_mb, k); };
@@ -527,6 +529,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
       _da.set(...A.dir).normalize().lerp(_db.set(...B.dir).normalize(), k).normalize();
       lights.key.position.copy(lights.key.target.position).addScaledVector(_da, L.distance);
       mixCol(PAPER_LIGHT.leak.value, A.leak, B.leak, k); PAPER_LIGHT.wrap.value = lerp(A.wrap, B.wrap, k);
+      PAPER_LIGHT.trans.value = lerp(A.trans, B.trans, k); mixCol(PAPER_LIGHT.transTint.value, A.transTint, B.transTint, k);
       const diag = flags.DIAG === 'key', glow = lerp(A.glow, B.glow, k), lamp = diag ? 0 : lerp(A.lamp, B.lamp, k);
       if (!diag && (glow !== glowNow || glowN !== glowers.length)) {      // lit panes: only when the value or the list changed
         if (glowN !== glowers.length) { glowSet = []; for (const gr of glowers) gr.traverse((o) => { if (o.userData.setGlow) glowSet.push(o.userData.setGlow); }); glowN = glowers.length; }

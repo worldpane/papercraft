@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +24,7 @@ const result = await esbuild.build({
   target: ['es2022'],
   write: false,
   banner: {
-    js: '/* Worldpane Papercraft Engine — adapted from xikhar/papercraft (MIT, see PAPERCRAFT-LICENSE.txt) */',
+    js: '/* Worldpane Papercraft Engine — adapted from xikhar/papercraft (MIT) & lampooo/handcraft-3d-studio (MIT, see PAPERCRAFT-LICENSE.txt) */',
   },
   plugins: [
     {
@@ -52,7 +52,36 @@ for (const [, spec] of code.matchAll(/\b(?:from\s*|import\s*)['"]([^'"]+)['"]/g)
 
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'papercraft-engine.js'), code, 'utf8');
-copyFileSync(join(repo, 'LICENSE'), join(outDir, 'PAPERCRAFT-LICENSE.txt'));
+const upstreamLicense = readFileSync(join(repo, 'LICENSE'), 'utf8').replace(/\r\n/g, '\n').trimEnd();
+const craftModesNotice = [
+  '',
+  '---',
+  '',
+  'Additional craft-mode primitives (worldpane/craft-modes.js: cardstock watercolor rim,',
+  'perforated papercut artist & geometric cutouts) adapted from:',
+  'lampooo/handcraft-3d-studio (MIT License)',
+  'Copyright (c) 2026 lampooo',
+  '',
+  'Permission is hereby granted, free of charge, to any person obtaining a copy',
+  'of this software and associated documentation files (the "Software"), to deal',
+  'in the Software without restriction, including without limitation the rights',
+  'to use, copy, modify, merge, publish, distribute, sublicense, and/or sell',
+  'copies of the Software, and to permit persons to whom the Software is',
+  'furnished to do so, subject to the following conditions:',
+  '',
+  'The above copyright notice and this permission notice shall be included in all',
+  'copies or substantial portions of the Software.',
+  '',
+  'THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR',
+  'IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,',
+  'FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE',
+  'AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER',
+  'LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,',
+  'OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE',
+  'SOFTWARE.',
+  '',
+].join('\n');
+writeFileSync(join(outDir, 'PAPERCRAFT-LICENSE.txt'), `${upstreamLicense}\n${craftModesNotice}`, 'utf8');
 writeFileSync(join(outDir, 'papercraft.md'), readFileSync(join(here, 'GUIDE.md'), 'utf8').replace(/\r\n/g, '\n'), 'utf8');
 
 console.log(JSON.stringify({ id: 'papercraft', bytes: Buffer.byteLength(code, 'utf8'), outDir }));
